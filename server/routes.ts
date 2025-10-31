@@ -3,10 +3,21 @@ import { createServer, type Server } from "http";
 import cors from "cors";
 import fetch from "node-fetch";
 import { storage } from "./storage";
+// @ts-ignore - JS modules without types
 import config from "../config/index.js";
+// @ts-ignore - JS modules without types
 import { getAuthMiddleware, authErrorHandler } from "../src/auth-middleware.js";
+// @ts-ignore - JS modules without types
 import { initWebSocketRelay, closeAllConnections } from "../src/ws-relay.js";
+// @ts-ignore - JS modules without types
 import { rewriteContent, extractOriginalUrl } from "../src/rewriter.js";
+
+// Extend Express Request type to include session
+declare module 'express-serve-static-core' {
+  interface Request {
+    session: any;
+  }
+}
 
 /**
  * Logger utility
@@ -35,7 +46,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   /**
    * Apply auth middleware
    */
-  getAuthMiddleware().forEach(middleware => app.use(middleware));
+  getAuthMiddleware().forEach((middleware: any) => app.use(middleware));
 
   /**
    * Serve service worker
@@ -79,7 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Clear session
   app.post('/api/session/clear', (req: Request, res: Response) => {
-    req.session.destroy((err) => {
+    req.session.destroy((err: any) => {
       if (err) {
         logger.error(`Failed to destroy session: ${err.message}`);
         return res.status(500).json({ error: 'Failed to clear session' });
@@ -101,22 +112,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       logger.info(`Proxying request: ${req.method} ${targetUrl}`);
       
+      // Sanitize headers - clone and remove hop-by-hop headers
+      const headers: any = { ...req.headers };
+      delete headers['x-forwarded-for'];
+      delete headers['x-forwarded-proto'];
+      delete headers['x-forwarded-host'];
+      delete headers['connection'];
+      delete headers['host'];
+      delete headers['content-length']; // Will be recomputed by fetch
+      headers.host = host;
+      
       // Prepare request options
       const options: any = {
         method: req.method,
-        headers: {
-          ...req.headers,
-          host: host,
-          // Remove proxy-specific headers
-          'x-forwarded-for': undefined,
-          'x-forwarded-proto': undefined,
-          'x-forwarded-host': undefined,
-        },
+        headers,
       };
       
-      // Add body for non-GET requests
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        options.body = JSON.stringify(req.body);
+      // Add body for non-GET requests - use raw body to preserve binary/form data
+      if (req.method !== 'GET' && req.method !== 'HEAD' && (req as any).rawBody) {
+        options.body = (req as any).rawBody;
       }
       
       // Fetch from target

@@ -6,9 +6,20 @@ const app = express();
 
 declare module 'http' {
   interface IncomingMessage {
-    rawBody: unknown
+    rawBody: Buffer | unknown
   }
 }
+
+// Capture raw body ONLY for proxy routes to preserve binary/form data
+app.use('/proxy', express.raw({ 
+  type: '*/*',
+  limit: '10mb',
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  }
+}));
+
+// Standard parsers for all other routes
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
