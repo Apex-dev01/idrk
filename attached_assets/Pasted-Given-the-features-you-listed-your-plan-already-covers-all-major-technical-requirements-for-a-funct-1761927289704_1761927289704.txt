@@ -1,0 +1,78 @@
+Given the features you listed, your plan already covers all major technical requirements for a functional and extensible GeForce NOW proxy. Here’s what you should consider changing or validating before having the agent generate code, to ensure best results and smooth local/replit development:
+
+1. Double-Check All Networking Protocols Are Addressed
+Ensure your proxy is capable of handling:
+
+HTTPS (TLS) termination or full forward proxying if needed (GFN uses strict HTTPS).
+
+WebSocket proxying both directions (initiated from browser and GFN backend).
+
+WebRTC relaying scaffolds (actual data channel relaying is complex; placeholder code is sufficient if noted as a TODO for now).
+
+2. Clarify Rewrite Rules Should Be Configurable and Context-Aware
+The agent should implement modular, extensible URL rewriting for:
+
+All resource types (HTML, JS, CSS).
+
+Inline/resource URLs within attributes and scripts (not just top-level requests).
+
+User authentication/redirect flows (potentially rewrite OAuth endpoints, post-login redirects).
+
+3. Emphasize Comprehensive Service Worker Injection
+State that the service worker must:
+
+Intercept and reroute every network call—including XHR, fetch, static asset, and WebSocket upgrades—back through the proxy.
+
+Not break default front-end functionality.
+
+4. Session/State Handling Should Include CSRF, Cookies, and Token Refreshes
+Persistent login means session tokens must be rewritten and refreshed as needed.
+
+Auth cookies from GFN domains should be proxied and rewritten for your proxy’s domain.
+
+5. Frontend UI Should Support Status/Error Feedback
+Have the agent provide:
+
+Loading/status indicator while GFN is launching
+
+Clear error output for failures (e.g., login errors, proxy issues)
+
+Option to modify the target URL or reload session
+
+6. Add Optional Developer Logging
+For debugging, ask for optional middleware or console logging to see:
+
+Incoming URL rewrites
+
+Authentication/session token changes
+
+Proxied WebSocket and HTTP connections
+
+7. Make Local/Cloud Portability Explicit
+Agent should ensure it can run with npm start locally, or by clicking “Run” on Replit, without requiring any cloud configs.
+
+8. Describe Known Restrictions
+State that full WebRTC relay is a TODO (not in most Node.js proxies) and should be implemented as a placeholder with future notes.
+
+If metrics like latency or traffic debugging are important, list those as future features.
+
+Summary:
+You don’t need to subtract any of your features—but you should clarify your requirements in the above ways for best results.
+
+Ready-to-paste prompt addition:
+
+The HTTP/HTML/JS/CSS rewriting logic should be modular and robust, handling inline sources and all proxied domains.
+
+The service worker injector must guarantee all network (fetch/XHR/asset/WS) traffic remains in-proxy, not direct to GFN.
+
+WebSocket proxying must be complete, with scaffolding for future WebRTC data channels.
+
+Auth/session/cookie middleware must persist login/session state and rewrite tokens for the proxy domain.
+
+Frontend must support dynamic status/error updates, session reloads, and configurable target URL.
+
+Console/dev logging should be enabled for rewritten URLs, session changes, and proxied connections for debugging.
+
+App must run via npm start locally or “Run” on Replit without extra cloud setup.
+
+WebRTC relay can be scaffolded as TODO/placeholders, with comments for future development.
